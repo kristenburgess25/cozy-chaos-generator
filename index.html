@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lupe's Cozy Chaos Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Optional Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #05030a;
+      --card-bg: rgba(14, 10, 25, 0.9);
+      --accent: #ffb347;
+      --accent-soft: rgba(255, 179, 71, 0.25);
+      --text-main: #f9f5ff;
+      --text-muted: #b8b3d9;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.65);
+      --radius-xl: 1.5rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      background: var(--bg-dark);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Collage background area */
+    .bg-collage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: url('your-collage.jpg'); /* <-- swap this */
+      background-size: cover;
+      background-position: center;
+      filter: blur(4px) brightness(0.45);
+      transform: scale(1.05);
+    }
+
+    /* Soft overlay */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at top left, rgba(179, 123, 255, 0.22), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(255, 179, 71, 0.22), transparent 55%),
+        rgba(5, 3, 10, 0.75);
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    @media (min-width: 768px) {
+      .page {
+        padding: 3rem 2rem 3.5rem;
+      }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-weight: 600;
+      font-size: clamp(2.2rem, 3vw, 2.8rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    header h1 span.emoji {
+      font-size: 1.5rem;
+    }
+
+    header p {
+      max-width: 600px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .tagline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-subtle);
+      padding: 1.4rem 1.35rem 1.5rem;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 1.6rem 1.6rem 1.8rem;
+      }
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, var(--accent-soft), transparent 55%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .card-title h2 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-weight: 600;
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .card-title span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .card-icon {
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .card-description {
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    button.generator-btn {
+      appearance: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: radial-gradient(circle at top left, #ffcf7a, #ff8e53);
+      color: #25121a;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+
+    button.generator-btn span {
+      font-size: 1rem;
+    }
+
+    button.generator-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    button.generator-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .output {
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.9rem;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      min-height: 3.1em;
+      color: #fdf7ff;
+      white-space: pre-line;
+    }
+
+    .output-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .output-subtle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .phrase-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer span.heart {
+      color: #ff8fa3;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-collage"></div>
+  <div class="bg-overlay"></div>
+
+  <main class="page">
+    <header>
+      <div class="tagline-pill">
+        <span>✨ For You Only</span><span>•</span><span>Secret Santa Edition</span>
+      </div>
+      <h1>
+        <span class="emoji">🌙</span>
+        Lupe's Cozy Chaos Generator
+        <span class="emoji">🌲</span>
+      </h1>
+      <p>
+        A cozy little corner for confidence boosts, spectacular spooks, infinite good dogs, and multilingual superpower development.
+        Tap a card, get a treat, repeat as necessary.    
+      </p>
+    </header>
+
+    <section class="grid">
+      <!-- Compliment Cauldron -->
+      <article class="card">
+        <div class="card-content">
+          <div class="card-header">
+            <div class="card-title">
+              <h2>Compliment Cauldron</h2>
+              <span>Brew yourself a little affirmation potion.</span>
+            </div>
+            <div class="card-icon">🧪</div>
+          </div>
+          <p class="card-description">
+            For when you’ve crushed twelve designs, wrangled a dog, a baby, and still somehow
+            remembered to eat a snack. Click below for a random love note.
+          </p>
+          <button class="generator-btn" id="compliment-btn">
+            <span>brew me a compliment</span> <span>✨</span>
+          </button>
+          <div class="output">
+            <div class="output-label">Latest brew</div>
+            <div id="compliment-output">
+              Your first potion is loading… hit the button when you’re ready. ✨
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Cozy Horror Watchlist -->
+      <article class="card">
+        <div class="card-content">
+          <div class="card-header">
+            <div class="card-title">
+              <h2>Cozy Horror Watchlist</h2>
+              <span>Summon something spooky (but couch-friendly).</span>
+            </div>
+            <div class="card-icon">🔮</div>
+          </div>
+          <p class="card-description">
+            Because nothing says self-care like a supernatural show, a comfy blanket,
+            and perfectly timed snacks. Click to get a cozy horror / sci-fi pick.
+          </p>
+          <button class="generator-btn" id="horror-btn">
+            <span>summon a pick</span> <span>👻</span>
+          </button>
+          <div class="output">
+            <div class="output-label">Tonight’s vibe</div>
+            <div id="horror-output">
+              Ready when you are. Let’s see what the void recommends…
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Cute Dog Summoner -->
+<article class="card">
+  <div class="card-content">
+    <div class="card-header">
+      <div class="card-title">
+        <h2>Cute Dog Summoner</h2>
+        <span>Instant serotonin, on demand.</span>
+      </div>
+      <div class="card-icon">🐶</div>
+    </div>
+
+    <p class="card-description">
+      For dog-mom morale boosts, creative resets, and general “I deserve a tiny joy” moments.
+      Click to summon a random cute dog.
+    </p>
+
+    <button class="generator-btn" id="dog-btn">
+      <span>summon a dog</span> <span>🐾</span>
+    </button>
+
+    <div class="output">
+      <div class="output-label">Your summoned dog</div>
+
+      <div id="dog-status" class="output-subtle">
+        Tap the button to summon your first dog.
+      </div>
+
+      <img
+        id="dog-image"
+        alt="A randomly summoned cute dog"
+        loading="lazy"
+        style="
+            width: 100%;
+            height: 320px;
+            object-fit: contain;
+            background: rgba(0,0,0,0.25);
+            border-radius: 0.9rem;
+            margin-top: 0.65rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+            opacity: 0;
+            transition: opacity 180ms ease;
+        "
+        />
+    </div>
+  </div>
+</article>
+
+
+      <!-- Tiny Multilingual Phrases -->
+      <article class="card">
+        <div class="card-content">
+          <div class="card-header">
+            <div class="card-title">
+              <h2>Mini Multilingual Moments</h2>
+              <span>Little phrases for you &amp; future baby polyglot.</span>
+            </div>
+            <div class="card-icon">🌍</div>
+          </div>
+          <p class="card-description">
+            Save a tiny phrase now, teach it to future baby later.
+            Click to learn something small and sweet in another language.
+          </p>
+          <button class="generator-btn" id="phrase-btn">
+            <span>teach us a phrase</span> <span>💬</span>
+          </button>
+          <div class="output">
+            <div class="output-label">Today’s phrase</div>
+            <div id="phrase-output">
+              Phrases loading… click the button and we’ll grab one from the language multiverse.
+            </div>
+            <div class="phrase-meta" id="phrase-meaning"></div>
+            <div class="phrase-meta" id="phrase-pronunciation"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Made with a little code, chaos, cuteness, and snacks <span class="heart">♥</span> by Kristen  
+      (aka your Secret Santa).
+    </footer>
+  </main>
+
+  <script>
+    // Helpers
+    function randomItem(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // Compliments
+    const compliments = [
+      "Your sense of color could resurrect a dead mood board.",
+      "Some people design; you conjure whole universes with a gouache brush and a tablet.",
+      "Your work looks like ‘main character energy’ in layout form.",
+      "Somewhere out there, a font is bragging that it got to be in one of your designs.",
+      "You have the rare gift of making things look both cozy and cinematic at the same time.",
+      "If vibes were a design system, you’d be the style guide.",
+      "Dog mom, soon-to-be human mom, and still a 10/10 creative? That’s a triple threat.",
+      "Your work has that ‘oh wow, that feels right’ quality that can’t really be taught.",
+        "You bring so much thoughtfulness into everything you design, and it shows every time.",
+        "Your creativity feels deeply considered, not loud—and that’s your superpower.",
+        "You have a gift for making things feel welcoming without ever being boring.",
+        "You give off calm, observant, quietly-brilliant energy—and it’s incredibly grounding.",
+        "Like a true spirit hedgehog, you’re curious, creative, and perfectly content doing your own thing.",
+        "You have a wonderful mix of independence and warmth that people instantly trust.",
+        "Your presence feels steady and thoughtful, like someone who really notices things.",
+        "You bring a gentle kind of creativity that makes spaces feel better just by being in them.",
+         "Your dogs are lucky—you radiate the kind of calm that makes great adventures and great naps.",
+        "You have the ability to find inspiration in quiet trails and cozy corners, which is a real gift.",
+        "You balance adventure and rest in a way that feels very wise.",
+        "The fact that you can be calm and quietly creative AND fully commit to karaoke is iconic.",
+        "You contain multitudes: cozy artist, mystery-lover, VR gamer, karaoke star.",
+        "You bring such a fun, unexpected range of interests—it makes you really interesting to know.",
+        "You make creativity feel playful, not intimidating.",
+        "You have a natural ability to bring joy into both quiet moments and fun chaos.",
+        "You’re doing an amazing job, even on days when it doesn’t feel like it.",
+        "Your creativity, calm, and care make a bigger impact than you probably realize.",
+        "You make beautiful things—and you also make things feel better. That matters.",
+        "You bring a lot of heart into what you do, and it shows.",
+        "Your dogs absolutely think you’re doing an amazing job — and honestly, they’re right.",
+        "You have the kind of calm energy that dogs, people, and ideas all seem to trust.",
+        "You give off strong ‘great hiking companion’ energy — steady, observant, and chill.",
+        "You seem like someone who genuinely knows how to enjoy being outside without rushing it.",
+
+
+    ];
+
+    // Horror / supernatural picks
+   const horrorPicks = [
+    { title: "The Sixth Sense", desc: "Thoughtful, emotional ghost story with a slow, eerie build and a classic twist." },
+    { title: "The Others", desc: "Quiet, atmospheric gothic horror that’s unsettling without being overwhelming." },
+    { title: "The Shining", desc: "Iconic psychological horror with creeping dread and unforgettable visuals." },
+    { title: "The Witch", desc: "Moody folk horror with serious atmosphere—best in low light with full attention." },
+    { title: "Poltergeist", desc: "Classic suburban supernatural chaos that still hits and has a lot of heart." },
+    { title: "Rosemary’s Baby", desc: "Slow-burn paranoia and psychological horror that tightens the screws steadily." },
+    { title: "It Follows", desc: "Stylish, unsettling horror with a constant ‘something’s wrong’ feeling." },
+    { title: "The Ring", desc: "A+ early-2000s dread with iconic imagery and a genuinely creepy vibe." },
+    { title: "The Fog", desc: "Eerie coastal ghost-story atmosphere in peak classic-horror form." },
+    { title: "The Invisible Man (2020)", desc: "Modern psychological horror with relentless tension and minimal gore." },
+    { title: "A Quiet Place", desc: "High-tension creature feature with emotional stakes and clever restraint." },
+    { title: "The Haunting of Hill House", desc: "Gorgeous, emotional horror series with memorable scares and big feelings." },
+    { title: "The Haunting of Bly Manor", desc: "A softer gothic romance-horror with lingering melancholy and gorgeous pacing." },
+    { title: "Sleepy Hollow", desc: "Foggy forests, gothic visuals, and classic spooky storytelling (very fall-coded)." },
+    { title: "The Village", desc: "Atmospheric mystery with an uneasy build and a slow reveal." },
+    { title: "The Frighteners", desc: "Supernatural mystery with humor and heart—spooky but very fun." },
+    { title: "Ghostbusters", desc: "Iconic supernatural comedy that’s pure comfort-spooky." },
+    { title: "Practical Magic", desc: "Cozy witchy vibes, great music, and ‘make tea and watch this’ energy." },
+    { title: "What We Do in the Shadows", desc: "Vampire roommate comedy that’s chaotic, cozy, and endlessly rewatchable." },
+    { title: "Buffy the Vampire Slayer", desc: "Smart, funny supernatural show with monsters, heart, and iconic 90s style." },
+    { title: "The X-Files", desc: "Paranormal mysteries with perfect monster-of-the-week comfort potential." },
+    { title: "The Twilight Zone", desc: "Short, eerie vintage episodes with thoughtful twists and spooky charm." },
+    { title: "Dark Shadows", desc: "Campy gothic soap opera chaos with vampires, drama, and vibes." },
+    { title: "The Lost Boys", desc: "Stylish 80s vampire fun—more cool than terrifying." },
+    { title: "Beetlejuice", desc: "Colorful, weird, and funny with spooky flavor but zero stress." },
+    { title: "The Addams Family", desc: "Campy spooky humor with timeless characters and cozy macabre charm." },
+    { title: "Coraline", desc: "Beautiful animation that’s genuinely creepy in a quiet, fairy-tale way." },
+    { title: "Over the Garden Wall", desc: "Short, eerie, cozy mini-series that feels like a fall storybook." },
+    { title: "The Nightmare Before Christmas", desc: "Spooky-cozy musical whimsy that never gets old." },
+    { title: "Scooby-Doo on Zombie Island", desc: "Cozy but surprisingly spooky—an all-time Scooby classic." },
+    { title: "Scooby-Doo and the Witch’s Ghost", desc: "Campy mystery with extra witchy supernatural flair." },
+    { title: "Are You Afraid of the Dark?", desc: "Nostalgic campfire-style spooky stories in bite-size episodes." },
+    { title: "The Monster Squad", desc: "Kids-versus-monsters adventure with classic 80s charm." },
+    { title: "The Witches", desc: "Whimsical and slightly creepy in a ‘childhood nightmare but cozy’ way." },
+    { title: "The House with a Clock in Its Walls", desc: "Family-friendly spooky with magical visuals and cozy pacing." },
+    { title: "Nightbooks", desc: "Contained spooky story with modern fairy-tale energy." },
+    { title: "The Secret of NIMH", desc: "Dark animated fantasy with rich atmosphere and emotion." },
+    { title: "Casper", desc: "Gentle ghosts and maximum nostalgia—sweet, cozy, and classic." },
+    { title: "Hocus Pocus", desc: "Pure Halloween comfort with witches, jokes, and zero fear." },
+    { title: "Treehouse of Horror (The Simpsons)", desc: "Spooky-funny anthology episodes that are always a good time." },
+    { title: "Edward Scissorhands", desc: "Soft gothic fairytale with heart and gorgeous visuals." },
+    { title: "The Craft", desc: "90s witch energy with iconic style and friendship chaos." },
+    { title: "The Munsters", desc: "Old-school camp with lovable monsters and cozy classic TV vibes." },
+    { title: "Sabrina the Teenage Witch", desc: "Light supernatural fun—cozy, cute, and genuinely comforting." },
+    { title: "Scooby-Doo, Where Are You!", desc: "Low-stakes mysteries and perfect fall background comfort." },
+    { title: "Courage the Cowardly Dog", desc: "Surreal and weirdly creepy in cartoon form—spooky comfort chaos." },
+    { title: "Goosebumps (TV series)", desc: "Nostalgic spooky stories that are fun, quick, and campy." },
+    { title: "ParaNorman", desc: "Animated spooky with heart, humor, and a surprisingly great story." },
+    { title: "The Nightmare Room", desc: "Nostalgic teen anthology spooks—perfect for low-stakes creepy." },
+    { title: "The Addams Family Values", desc: "Even funnier than the first—campy, cozy, and iconic." },
+    { title: "The Conjuring", desc: "Modern haunted-house horror that’s scary but still very watchable." },
+    { title: "Insidious", desc: "Haunted-house/astral-projection spooks with strong jump-scare energy." },
+    { title: "The Conjuring 2", desc: "More haunted-house goodness with iconic set pieces and atmosphere." },
+    { title: "Scream", desc: "A horror classic that’s smart, fun, and surprisingly cozy in its own way." },
+    { title: "Halloween (1978)", desc: "The classic slasher blueprint—tense, iconic, and perfect for October vibes." },
+    { title: "Psycho (1960)", desc: "Classic suspense-horror with legendary scenes and old-school tension." },
+    { title: "The Exorcist", desc: "A heavy-hitter classic—intense, iconic, and still extremely effective." },
+    ];
+
+    // Multilingual phrases
+    const phrases = [
+    // --- Your originals (kept) ---
+    { language: "Spanish", phrase: "Lo estás haciendo muy bien.", pronunciation: "loh eh-STAS ah-SEE-en-doh mwee byehn", meaning: "You’re doing so well." },
+    { language: "Spanish", phrase: "Te quiero mucho.", pronunciation: "teh kee-EH-roh MOO-choh", meaning: "I love you so much." },
+    { language: "French", phrase: "Tu es incroyable.", pronunciation: "tu eh an-kruh-YAB(luh)", meaning: "You are incredible." },
+    { language: "French", phrase: "On est ensemble.", pronunciation: "on eh ahn-SAHM-bluh", meaning: "We’re in this together." },
+    { language: "Japanese", phrase: "がんばったね。", pronunciation: "gan-bat-ta ne", meaning: "You did a great job." },
+    { language: "Japanese", phrase: "だいじょうぶだよ。", pronunciation: "dai-jou-bu da yo", meaning: "It’s okay / You’re going to be fine." },
+    { language: "German", phrase: "Du schaffst das.", pronunciation: "doo shaffst dahs", meaning: "You’ve got this." },
+    { language: "Italian", phrase: "Sei bravissima.", pronunciation: "say brah-VEES-see-mah", meaning: "You’re really amazing. (feminine)" },
+    { language: "Portuguese", phrase: "Você é incrível.", pronunciation: "voh-SEH eh in-CREE-vehw", meaning: "You are incredible." },
+    { language: "Korean", phrase: "너무 잘했어.", pronunciation: "nuh-mu jal-hae-sseo", meaning: "You did so well." },
+
+    // --- Spanish (practical + sweet + tiny humor) ---
+    { language: "Spanish", phrase: "¿Quieres un abrazo?", pronunciation: "KYEH-res oon ah-BRAH-so", meaning: "Do you want a hug?" },
+    { language: "Spanish", phrase: "Estoy orgullosa de ti.", pronunciation: "es-TOY or-goo-YOH-sah deh tee", meaning: "I’m proud of you." },
+    { language: "Spanish", phrase: "Respira conmigo.", pronunciation: "res-PEE-rah con-MEE-go", meaning: "Breathe with me." },
+    { language: "Spanish", phrase: "¿Dónde está el snack?", pronunciation: "DON-deh es-TAH el snak", meaning: "Where is the snack?" },
+    { language: "Spanish", phrase: "Hora de dormir.", pronunciation: "OR-ah deh dor-MEER", meaning: "Time to sleep." },
+    { language: "Spanish", phrase: "¿Quieres agua?", pronunciation: "KYEH-res AH-gwah", meaning: "Do you want water?" },
+
+    // --- French ---
+    { language: "French", phrase: "Je suis fière de toi.", pronunciation: "zhuh swee FYER duh twah", meaning: "I’m proud of you." },
+    { language: "French", phrase: "Tu peux le faire.", pronunciation: "tu puh luh fair", meaning: "You can do it." },
+    { language: "French", phrase: "On y va.", pronunciation: "on ee vah", meaning: "Let’s go." },
+    { language: "French", phrase: "C’est l’heure du dodo.", pronunciation: "say LUR du DOH-doh", meaning: "It’s bedtime." },
+    { language: "French", phrase: "Où est le chien ?", pronunciation: "oo eh luh shyen", meaning: "Where is the dog?" },
+    { language: "French", phrase: "J’ai faim.", pronunciation: "zhay fan", meaning: "I’m hungry." },
+
+    // --- Japanese ---
+    { language: "Japanese", phrase: "だいすき。", pronunciation: "dai-skee", meaning: "I love you / I adore you." },
+    { language: "Japanese", phrase: "おつかれさま。", pronunciation: "oh-tsu-kah-reh-sah-mah", meaning: "Good job / Thanks for your hard work." },
+    { language: "Japanese", phrase: "だいじょうぶ？", pronunciation: "dai-jou-bu?", meaning: "Are you okay?" },
+    { language: "Japanese", phrase: "おいで。", pronunciation: "oy-deh", meaning: "Come here." },
+    { language: "Japanese", phrase: "ねんねしよう。", pronunciation: "nen-neh shee-you", meaning: "Let’s go night-night." },
+    { language: "Japanese", phrase: "おやつの時間！", pronunciation: "oh-yah-tsu noh jee-kan!", meaning: "Snack time!" },
+
+    // --- German ---
+    { language: "German", phrase: "Ich hab dich lieb.", pronunciation: "ikh hab dikh leeb", meaning: "I love you. (warm/familiar)" },
+    { language: "German", phrase: "Alles gut.", pronunciation: "AH-lis goot", meaning: "All good / It’s okay." },
+    { language: "German", phrase: "Komm her.", pronunciation: "kom hair", meaning: "Come here." },
+    { language: "German", phrase: "Zeit zum Schlafen.", pronunciation: "tsite tsoom SHLAH-fen", meaning: "Time to sleep." },
+    { language: "German", phrase: "Wo ist der Hund?", pronunciation: "voh ist dare hoont", meaning: "Where is the dog?" },
+    { language: "German", phrase: "Bitte und danke.", pronunciation: "BIT-tuh oont DAN-kuh", meaning: "Please and thank you." },
+
+    // --- Italian ---
+    { language: "Italian", phrase: "Sono orgogliosa di te.", pronunciation: "SOH-no or-gol-YOH-sah dee teh", meaning: "I’m proud of you. (feminine speaker)" },
+    { language: "Italian", phrase: "Andrà tutto bene.", pronunciation: "an-DRAH TOO-toh BEH-neh", meaning: "Everything will be okay." },
+    { language: "Italian", phrase: "Vieni qui.", pronunciation: "VYEH-nee kwee", meaning: "Come here." },
+    { language: "Italian", phrase: "È ora di dormire.", pronunciation: "eh OR-ah dee dor-MEE-reh", meaning: "It’s time to sleep." },
+    { language: "Italian", phrase: "Dov’è il cane?", pronunciation: "doh-VEH eel KAH-neh", meaning: "Where is the dog?" },
+    { language: "Italian", phrase: "Dov’è lo spuntino?", pronunciation: "doh-VEH loh spoon-TEE-noh", meaning: "Where’s the snack?" },
+
+    // --- Portuguese (Brazil-ish) ---
+    { language: "Portuguese", phrase: "Eu tenho orgulho de você.", pronunciation: "eh-oo TEN-yoo or-GOO-lyoo jee vo-SEH", meaning: "I’m proud of you." },
+    { language: "Portuguese", phrase: "Vai ficar tudo bem.", pronunciation: "vai fee-KAR TOO-doo bayng", meaning: "It’ll be okay." },
+    { language: "Portuguese", phrase: "Vem cá.", pronunciation: "vayn KAH", meaning: "Come here." },
+    { language: "Portuguese", phrase: "Hora de dormir.", pronunciation: "OR-ah jee dor-MEER", meaning: "Time to sleep." },
+    { language: "Portuguese", phrase: "Cadê o cachorro?", pronunciation: "kah-DEH oo kah-SHOH-hoo", meaning: "Where is the dog?" },
+    { language: "Portuguese", phrase: "Cadê o lanche?", pronunciation: "kah-DEH oo LAN-shee", meaning: "Where’s the snack?" },
+
+    // --- Korean ---
+    { language: "Korean", phrase: "사랑해.", pronunciation: "sah-rang-hae", meaning: "I love you." },
+    { language: "Korean", phrase: "괜찮아.", pronunciation: "gwen-chan-ah", meaning: "It’s okay." },
+    { language: "Korean", phrase: "잘 했어.", pronunciation: "jal hae-sseo", meaning: "You did well." },
+    { language: "Korean", phrase: "이리 와.", pronunciation: "ee-ree wa", meaning: "Come here." },
+    { language: "Korean", phrase: "잘 자.", pronunciation: "jal ja", meaning: "Sleep well." },
+    { language: "Korean", phrase: "간식 시간!", pronunciation: "gan-sik shee-gan!", meaning: "Snack time!" },
+
+    // --- A couple extra languages (same cozy vibe) ---
+    { language: "Dutch", phrase: "Je doet het goed.", pronunciation: "yuh doot ut khoot", meaning: "You’re doing great." },
+    { language: "Dutch", phrase: "Kom hier.", pronunciation: "kom heer", meaning: "Come here." },
+
+    { language: "Swedish", phrase: "Du klarar det.", pronunciation: "doo KLAH-rar deh", meaning: "You’ve got this." },
+    { language: "Swedish", phrase: "Sov gott.", pronunciation: "sohv gott", meaning: "Sleep well." },
+    ];
+
+
+    // Wire up buttons
+    const complimentBtn = document.getElementById("compliment-btn");
+    const complimentOutput = document.getElementById("compliment-output");
+
+    complimentBtn.addEventListener("click", () => {
+      complimentOutput.textContent = randomItem(compliments);
+    });
+
+    const horrorBtn = document.getElementById("horror-btn");
+    const horrorOutput = document.getElementById("horror-output");
+
+    horrorBtn.addEventListener("click", () => {
+      const pick = randomItem(horrorPicks);
+      horrorOutput.textContent = pick.title + " — " + pick.desc;
+    });
+
+    // Cute Dog Summoner (Dog CEO)
+    const dogBtn = document.getElementById("dog-btn");
+    const dogImage = document.getElementById("dog-image");
+    const dogStatus = document.getElementById("dog-status");
+
+    async function summonDog() {
+    dogBtn.disabled = true;
+    dogStatus.textContent = "Summoning a dog from the void…";
+    dogImage.style.display = "none";
+    dogImage.style.opacity = "0";
+
+    try {
+        const res = await fetch("https://dog.ceo/api/breeds/image/random", {
+        cache: "no-store"
+        });
+
+        if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const url = data?.message;
+
+        if (!url || typeof url !== "string") {
+        throw new Error("Invalid response from dog API.");
+        }
+
+        // Preload so we can fade in cleanly
+        const pre = new Image();
+        pre.onload = () => {
+        dogImage.src = url;
+        dogImage.style.display = "block";
+        // Trigger fade-in
+        requestAnimationFrame(() => {
+            dogImage.style.opacity = "1";
+        });
+
+        dogStatus.textContent = "A good dog has appeared. ✅";
+        dogBtn.disabled = false;
+        };
+
+        pre.onerror = () => {
+        throw new Error("Dog image failed to load.");
+        };
+
+        pre.src = url;
+    } catch (err) {
+        console.error(err);
+        dogStatus.textContent =
+        "The dog portal glitched. Try summoning again in a sec 🌀";
+        dogBtn.disabled = false;
+    }
+    }
+
+    dogBtn.addEventListener("click", summonDog);
+
+
+    const phraseBtn = document.getElementById("phrase-btn");
+    const phraseOutput = document.getElementById("phrase-output");
+    const phraseMeaning = document.getElementById("phrase-meaning");
+    const phrasePronunciation = document.getElementById("phrase-pronunciation");
+
+    phraseBtn.addEventListener("click", () => {
+    const p = randomItem(phrases);
+
+    // Main line: the phrase itself
+    phraseOutput.textContent = p.phrase;
+
+    // Line 2: language + meaning
+    phraseMeaning.textContent = `${p.language} • ${p.meaning}`;
+
+    // Line 3: pronunciation (its own line)
+    phrasePronunciation.textContent = `Pronunciation: ${p.pronunciation}`;
+    });
+
+  </script>
+</body>
+</html>
